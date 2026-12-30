@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model buses {
+  bus_id       Int     @id @default(autoincrement())
+  plate_number String  @unique @db.VarChar(20)
+  capacity     Int
+  status       String  @db.VarChar(20)
+  route_id     Int?
+  routes       routes? @relation(fields: [route_id], references: [route_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_bus_route")
+}
+
+model routes {
+  route_id    Int     @id @default(autoincrement())
+  route_name  String  @db.VarChar(100)
+  origin      String  @db.VarChar(100)
+  destination String  @db.VarChar(100)
+  status      String  @default("active") @db.VarChar(20)
+  buses       buses[]
+}
