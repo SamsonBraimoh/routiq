@@ -3,6 +3,9 @@ import prisma from "../config/prisma.js"
 import { error } from "node:console";
 
 export const registerBus = async (busData) => {
+
+    console.log('Requested route:', busData.route);
+
     const route = await prisma.routes.findFirst({
         where: {
             route_name: busData.route
@@ -10,6 +13,9 @@ export const registerBus = async (busData) => {
     });
     if(!route){
         throw new Error('Route not found');
+    }
+    if (route.status !== 'active') {
+        throw new Error('Cannot assign bus to an inactive route');
     }
 
     const busRegister = await prisma.buses.create({
@@ -20,6 +26,10 @@ export const registerBus = async (busData) => {
             route_id: route.route_id
         }
     })
+
+    
+
+    console.log('Retrieved route:', route);
     return busRegister
 }
 
@@ -45,12 +55,40 @@ export const getBusById = async (id) => {
 }
 
 export const updateBus = async (id, data)=>{
+
+    const updateData = {
+        plate_number: data.plateNumber,
+        capacity: data.capacity,
+        status: data.status
+    };
+
+    if (data.route) {
+        const route = await prisma.routes.findFirst({
+            where: {
+                route_name: {
+                    equals: data.route,
+                    mode: 'insensitive'
+                }
+            }
+        });
+
+        if (!route) {
+            throw new Error('Route not found');
+        }
+
+        if (route.status !== 'active') {
+            throw new Error('Cannot assign bus to an inactive route');
+        }
+
+        updateData.route_id = route.route_id;
+    }
+
         const updatedBus = await prisma.buses.update({
             where: {
                 bus_id: Number(id)
             },
-            data
-        })
+            data: updateData
+        });
         // console.log('Prisma result:', updatedBus);
     return updatedBus    
 }   

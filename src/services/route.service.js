@@ -13,8 +13,10 @@ export const registerRoute = async (routeData) => {
     return routeRegister
 }
 
-export const getAllRoutes = async () => {
-    const routes = await prisma.routes.findMany()
+export const getAllRoutes = async ( status = 'active') => {
+    const routes = await prisma.routes.findMany({
+        where: status === 'all' ? {} : { status }
+    })
     
     return routes
 }

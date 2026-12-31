@@ -56,6 +56,7 @@ export const createBus = async (req, res) => {
     try {
     const busData = req.body
 
+
     const newBus = await registerBus(busData)
 
     return res.status(201).json(
@@ -65,6 +66,19 @@ export const createBus = async (req, res) => {
         }
     )}
     catch(error) {
+
+        if (error.message === 'Route not found') {
+            return res.status(404).json({
+                message: 'Route not found'
+            });
+        }
+    
+        if (error.message === 'Cannot assign bus to an inactive route') {
+            return res.status(409).json({
+                message: 'Cannot register bus under an inactive route'
+            });
+        }
+
         console.error('Bus registration error:', error);
         res.status(500).json(
             {
@@ -89,11 +103,25 @@ export const updateBusById = async (req, res) => {
             data: updatedBus,
         })
     } catch(error){
+
+        if (error.message === 'Route not found') {
+            return res.status(404).json({
+                message: 'Route not found'
+            });
+        }
+        
+        if (error.message === 'Cannot assign bus to an inactive route') {
+            return res.status(409).json({
+                message: 'Cannot reassign bus to an inactive route'
+            });
+        }
+
         if(error.code === 'P2025'){
             return res.status(404).json({
                 message: 'Bus not found'
             })
         }
+        console.error('Bus Updat error:', error);
         return res.status(500).json({
             message: 'Unable to update bus'
         });

@@ -20,7 +20,18 @@ export const createRoute = async (req, res) => {
 
 export const getRoutes = async (req, res) => {
     try{
-        const routes = await getAllRoutes();
+
+        const status = req.query.status || 'active';
+
+        if (!['active', 'inactive', 'all'].includes(status)) {
+            return res.status(400).json({
+                message: 'Invalid route status'
+            });
+        }
+
+        console.log('Requested status:', status);
+
+        const routes = await getAllRoutes(status);
 
         res.status(200).json({
             message: 'Routes retrieved successfully',
@@ -29,6 +40,7 @@ export const getRoutes = async (req, res) => {
     }
     catch(error){
         console.error('Route retrieval error:', error);
+        
 
         return res.status(500).json({
             message: 'Unable to retrieve routes'
@@ -124,17 +136,20 @@ export const routeDelete = async (req, res)=>{
         })
     } catch (error) 
     {
-        console.error('Route deletion error:', error);
         if(error.code === 'P2025'){
              return res.status(400).json({
                 Message: 'Route not found'
             })
         }
-        if (error.message === 'Cannot delete route with assigned buses') {
+        
+        if (error.message === 'cannot delete route with assigned buses') {
             return res.status(409).json({
                 message: 'Cannot delete route while buses are assigned to it'
             });
         }
+        
+        // console.error('Route deletion error:', error);
+        
         return res.status(500).json({
             message: 'Unable to delete route'
         })
