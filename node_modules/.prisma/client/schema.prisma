@@ -9,12 +9,13 @@ datasource db {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model buses {
-  bus_id       Int     @id @default(autoincrement())
-  plate_number String  @unique @db.VarChar(20)
-  capacity     Int
-  status       String  @db.VarChar(20)
-  route_id     Int?
-  routes       routes? @relation(fields: [route_id], references: [route_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_bus_route")
+  bus_id        Int            @id @default(autoincrement())
+  plate_number  String         @unique @db.VarChar(20)
+  capacity      Int
+  status        String         @db.VarChar(20)
+  route_id      Int?
+  routes        routes?        @relation(fields: [route_id], references: [route_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_bus_route")
+  bus_locations bus_locations?
 }
 
 model routes {
@@ -24,4 +25,14 @@ model routes {
   destination String  @db.VarChar(100)
   status      String  @default("active") @db.VarChar(20)
   buses       buses[]
+}
+
+model bus_locations {
+  location_id Int      @id @default(autoincrement())
+  bus_id      Int      @unique
+  latitude    Float
+  longitude   Float
+  updated_at  DateTime @updatedAt
+
+  buses buses @relation(fields: [bus_id], references: [bus_id], onDelete: Cascade)
 }
